@@ -24,25 +24,12 @@ dotnet restore
 dotnet run
 ```
 
-Die lokale Standardkonfiguration nutzt SQLite ueber [appsettings.json](c:/Users/AtesogluBerk-Can/Desktop/realcore_pm/backend/PmTool.Api/appsettings.json).
+Lokal wird SQLite genutzt, eingestellt in `appsettings.Development.json`.
 
 ## Production
 
-Die Production-Konfiguration liegt in [appsettings.Production.json](c:/Users/AtesogluBerk-Can/Desktop/realcore_pm/backend/PmTool.Api/appsettings.Production.json).
-
-Vor Deployment muessen dort echte Werte gesetzt werden:
-
-```json
-{
-  "DatabaseProvider": "sqlserver",
-  "ConnectionStrings": {
-    "Default": "Server=YOUR_SQL_HOST,1433;Database=YOUR_DB_NAME;User Id=YOUR_DB_USER;Password=YOUR_DB_PASSWORD;Encrypt=False;MultipleActiveResultSets=True;TrustServerCertificate=True;"
-  },
-  "Jwt": {
-    "Secret": "YOUR_LONG_PRODUCTION_JWT_SECRET"
-  }
-}
-```
+Zugangsdaten stehen nicht im Repository. Welche Einstellungen der Server braucht, steht in
+[SERVER-EINSTELLUNGEN.md](SERVER-EINSTELLUNGEN.md), eine Vorlage in `appsettings.example.json`.
 
 ## MonsterASP Deployment
 
@@ -72,8 +59,12 @@ https://projektmanagement.runasp.net/api/v1
 - `GET /api/v1/projects/{id}/notes`
 - `GET /api/v1/projects/{id}/lead-tasks`
 
-## Demo-Login
+## Passwort setzen
 
-- E-Mail: `berkcan@realcore.de`
-- Passwort: `demo1234`
+Es gibt kein Standardpasswort. Das Passwort eines Kontos setzt du mit:
 
+```bash
+dotnet run -- --set-password name@firma.de
+```
+
+Das neue Passwort wird danach verdeckt abgefragt.

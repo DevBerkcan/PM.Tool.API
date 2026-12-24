@@ -4,3 +4,26 @@ obj/
 *.log
 pmtool.db
 .data-protection-keys/
+
+# Zugangsdaten: nur auf dem Server bzw. lokal, nie im Repository
+appsettings.*.json
+!appsettings.Development.json
+!appsettings.example.json
+.env
+.env.*
+*.pfx
+*.pem
+*.PublishSettings
+*.pubxml.user
+# Build-Ergebnisse und lokale Dateien
+[Bb]in/
+[Oo]bj/
+publish/
+publish_*/
+[Ll]ogs/
+*.user
+.idea/
+.DS_Store
+*.db
+*.db-shm
+*.db-wal

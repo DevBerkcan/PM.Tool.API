@@ -16,17 +16,22 @@ public class AuthController : ControllerBase
     private readonly AppDbContext _db;
     private readonly IConfiguration _cfg;
     private readonly IHttpClientFactory _httpClientFactory;
+    private readonly IWebHostEnvironment _env;
 
-    public AuthController(AppDbContext db, IConfiguration cfg, IHttpClientFactory httpClientFactory)
+    public AuthController(AppDbContext db, IConfiguration cfg, IHttpClientFactory httpClientFactory, IWebHostEnvironment env)
     {
         _db = db;
         _cfg = cfg;
         _httpClientFactory = httpClientFactory;
+        _env = env;
     }
 
     [HttpPost("login")]
     public async Task<ActionResult<LoginResponse>> Login([FromBody] LoginRequest req)
     {
+        if (!_env.IsDevelopment() && DemoPassword.Matches(req.Password))
+            return Unauthorized(new { message = "E-Mail oder Passwort falsch." });
+
         var user = await _db.Users.Include(u => u.Tenant).FirstOrDefaultAsync(u => u.Email == req.Email);
         if (user == null || !BCrypt.Net.BCrypt.Verify(req.Password, user.PasswordHash))
             return Unauthorized(new { message = "E-Mail oder Passwort falsch." });
@@ -181,7 +186,8 @@ public class AuthController : ControllerBase
 
     private LoginResponse BuildLoginResponse(User user)
     {
-        var secret = _cfg["Jwt:Secret"] ?? "realcore-pm-secret-2026-heinemann-secure!";
+        var secret = _cfg["Jwt:Secret"]
+            ?? throw new InvalidOperationException("Jwt:Secret ist nicht gesetzt.");
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret));
         var claims = new[]
         {
