@@ -4,12 +4,14 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using PmTool.Api.Hubs;
 using PmTool.Api.Models;
+using PmTool.Api.Security;
 using PmTool.Api.Services;
 using System.Data.Common;
 using System.Security.Claims;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.EnsureRuntimeSecrets();
 
 builder.Logging.ClearProviders();
 builder.Logging.AddConsole();
@@ -41,8 +43,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(defaultConn);
 });
 
-var jwtSecret = builder.Configuration["Jwt:Secret"]
-    ?? "realcore-pm-secret-2026-heinemann-secure-key!";
+var jwtSecret = builder.Configuration["Jwt:Secret"]!; // von EnsureRuntimeSecrets geprüft
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(o =>
@@ -132,12 +133,18 @@ using (var scope = app.Services.CreateScope())
     {
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         InitializeDatabase(db, dbProvider);
-        SeedDemoUsers(db);
     }
     catch (Exception ex)
     {
         Console.Error.WriteLine($"DB migration: {ex.Message}");
     }
+}
+
+if (SetPasswordCommand.IsRequested(args))
+{
+    using var scope = app.Services.CreateScope();
+    Environment.ExitCode = await SetPasswordCommand.RunAsync(args, scope.ServiceProvider.GetRequiredService<AppDbContext>());
+    return;
 }
 
 app.UseSwagger();
@@ -155,21 +162,6 @@ app.MapHub<PmHub>("/hubs/pm");
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", ts = DateTime.UtcNow, provider = dbProvider }));
 
 app.Run();
-
-static void SeedDemoUsers(AppDbContext db)
-{
-    var demoHash = BCrypt.Net.BCrypt.HashPassword("demo1234");
-    foreach (var user in db.Users)
-    {
-        if (!BCrypt.Net.BCrypt.Verify("demo1234", user.PasswordHash))
-        {
-            user.PasswordHash = demoHash;
-            user.UpdatedAt = DateTime.UtcNow;
-        }
-    }
-
-    db.SaveChanges();
-}
 
 static void InitializeDatabase(AppDbContext db, string dbProvider)
 {

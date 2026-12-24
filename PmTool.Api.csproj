@@ -3,6 +3,7 @@
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <DefaultItemExcludes>$(DefaultItemExcludes);publish/**;publish_*/**</DefaultItemExcludes>
     <UserSecretsId>8db5f214-d1ef-429b-94a0-3df4a54a42ec</UserSecretsId>
   </PropertyGroup>
   <ItemGroup>
